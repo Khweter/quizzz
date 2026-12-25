@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بنك أسئلة التفكير العلمي | Scientific Thinking Quiz</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            arabic: ['Cairo', 'sans-serif'],
+            english: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              50: '#f0f4f8',
+              100: '#d9e2ec',
+              200: '#bcccdc',
+              600: '#1d4ed8',
+              700: '#1e3a8a',
+              800: '#172554',
+              900: '#0f172a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-arabic min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-l from-navy-900 via-navy-800 to-navy-700 text-white shadow-lg">
+    <div class="max-w-5xl mx-auto px-4 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2 text-xs text-blue-200 font-semibold tracking-wide mb-1">
+          <span class="bg-blue-500/20 border border-blue-400/30 px-2.5 py-0.5 rounded-full"></span>
+          <span>•</span>
+          <span>Scientific Thinking</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold">نظام اختبارات التفكير العلمي التفاعلي</h1>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="finishBtnTop" onclick="openResultsModal()" class="w-full sm:w-auto bg-emerald-500 hover:bg-emerald-600 active:scale-95 transition text-white font-bold text-sm px-4 py-2.5 rounded-xl shadow-md flex items-center justify-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          إنهاء وعرض النتيجة
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Tabs -->
+    <div class="max-w-5xl mx-auto px-4">
+      <div class="grid grid-cols-2 gap-2 pt-2">
+        <button id="tab-pdf" onclick="switchTab('pdf')" class="py-3 px-3 sm:px-5 rounded-t-2xl font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 cursor-pointer">
+          <span>📄</span>
+          <span>بنك أسئلة الـ PDF </span>
+          <span id="badge-pdf" class="text-xs px-2 py-0.5 rounded-full bg-white/20">115</span>
+        </button>
+        <button id="tab-new" onclick="switchTab('new')" class="py-3 px-3 sm:px-5 rounded-t-2xl font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 cursor-pointer">
+          <span>🧠</span>
+          <span>أسئلة جديدة بالإدراك (100 سؤال)</span>
+          <span id="badge-new" class="text-xs px-2 py-0.5 rounded-full bg-white/20">100</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Controls & Live Stats Bar -->
+  <div class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 space-y-3">
+      <!-- Controls Row -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1">
+          <label for="topicFilter" class="text-xs font-bold text-slate-500 hidden sm:inline">الموضوع:</label>
+          <select id="topicFilter" onchange="handleTopicChange(this.value)" class="flex-1 bg-slate-100 border border-slate-200 text-slate-800 text-sm font-semibold rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="shuffleAndReset()" class="flex-1 sm:flex-none bg-navy-800 hover:bg-navy-900 active:scale-95 transition text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            ترتيب عشوائي وإعادة الامتحان
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Stats Row -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+        <div class="flex items-center gap-3 sm:gap-5">
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-500 font-semibold">التقدم:</span>
+            <span id="stat-progress" class="font-extrabold text-navy-800">0 / 0</span>
+          </div>
+          <div class="flex items-center gap-1.5 text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-lg font-bold">
+            <span>✓ صح:</span>
+            <span id="stat-correct">0</span>
+          </div>
+          <div class="flex items-center gap-1.5 text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-lg font-bold">
+            <span>✕ غلط:</span>
+            <span id="stat-wrong">0</span>
+          </div>
+        </div>
+        <div id="retryModeBanner" class="hidden text-xs font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2.5 py-1 rounded-lg">
+          وضع مراجعة الأخطاء فقط
+          <button onclick="exitRetryMode()" class="underline mr-2 text-amber-900 cursor-pointer">عرض الكل</button>
+        </div>
+      </div>
+
+      <!-- Visual Progress Bar -->
+      <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+        <div id="progressBar" class="h-full bg-gradient-to-l from-blue-600 to-navy-700 transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Quiz Container -->
+  <main class="max-w-5xl w-full mx-auto px-4 py-6 flex-1">
+    <div id="questionsContainer" class="space-y-4">
+      <!-- Question cards rendered here -->
+    </div>
+
+    <!-- Bottom Finish Action -->
+    <div class="mt-8 mb-10 flex flex-col sm:flex-row items-center justify-center gap-3">
+      <button onclick="openResultsModal()" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 active:scale-95 transition text-white font-extrabold text-base px-8 py-3.5 rounded-2xl shadow-lg flex items-center justify-center gap-2 cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        إنهاء وعرض النتيجة ومراجعة الأخطاء
+      </button>
+      <button onclick="shuffleAndReset()" class="w-full sm:w-auto bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold text-sm px-6 py-3.5 rounded-2xl transition cursor-pointer">
+        إعادة الامتحان بترتيب عشوائي
+      </button>
+    </div>
+  </main>
+
+  <!-- Results & Wrong Answers Modal -->
+  <div id="resultsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-3 sm:p-5">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="bg-gradient-to-l from-navy-900 to-navy-700 text-white px-6 py-5 flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-extrabold">نتيجة الاختبار</h2>
+          <p id="modalSubtitle" class="text-xs text-blue-200 mt-0.5"></p>
+        </div>
+        <button onclick="closeResultsModal()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition cursor-pointer" aria-label="إغلاق">
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-6">
+        <!-- Score Summary Card -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 text-center space-y-2">
+          <div class="text-4xl sm:text-5xl font-extrabold text-navy-800" id="modalScoreText">0 / 0</div>
+          <div class="text-lg font-bold text-blue-700" id="modalPercentText">0%</div>
+          <div id="modalGradeMessage" class="inline-block mt-1 px-4 py-1.5 rounded-full text-sm font-bold"></div>
+          <div class="flex items-center justify-center gap-4 pt-2 text-xs sm:text-sm font-bold">
+            <span class="text-emerald-700">صح: <span id="modalCorrect">0</span></span>
+            <span class="text-rose-700">غلط: <span id="modalWrong">0</span></span>
+            <span class="text-slate-500">لم يُحل: <span id="modalUnanswered">0</span></span>
+          </div>
+        </div>
+
+        <!-- Action Buttons inside Modal -->
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <button onclick="closeResultsModal(); shuffleAndReset();" class="flex-1 bg-navy-800 hover:bg-navy-900 text-white font-bold text-sm py-3 px-4 rounded-xl transition cursor-pointer">
+            🔀 إعادة الامتحان بترتيب عشوائي
+          </button>
+          <button id="retryWrongBtn" onclick="startRetryWrongOnly()" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm py-3 px-4 rounded-xl transition cursor-pointer">
+            🎯 إعادة الأسئلة الغلط فقط
+          </button>
+          <button onclick="closeResultsModal()" class="sm:w-auto bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm py-3 px-5 rounded-xl transition cursor-pointer">
+            متابعة الحل
+          </button>
+        </div>
+
+        <!-- Wrong Answers Review Section -->
+        <div>
+          <h3 class="text-base font-extrabold text-slate-800 mb-3 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>
+            مراجعة الأسئلة الغلط
+          </h3>
+          <div id="wrongAnswersList" class="space-y-3">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification (replaces alert) -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-navy-900 text-white text-sm font-bold px-5 py-3 rounded-2xl shadow-xl"></div>
+
+  <script>
+    // =========================================================================
+    // DATA BANK 1: 115 Simplified Questions from Scientific_Thinking_Solved_120.pdf
+    // (Removed ambiguous Q41 & simplified overly technical wording for general study)
+    // =========================================================================
+    const PDF_QUESTIONS = [
+      // 01 / Note-taking Methods (18)
+      { id: "p1", topic: "Note-taking Methods", q: "Why is taking notes important?", options: ["It helps you remember information clearly and prepare well for exams.", "It just keeps your hands busy during a long lecture.", "It makes you look very smart to the course teacher.", "It wastes your time without adding any real value."], answer: 0, exp: "Writing things down actively prevents quick memory loss after lectures." },
+      { id: "p2", topic: "Note-taking Methods", q: "What happens if you don't take notes?", options: ["You remember the concepts perfectly without any extra effort.", "You forget a large amount of the information very quickly.", "You learn the material much faster and much better.", "Nothing changes because listening is always enough for exams."], answer: 1, exp: "Without notes and review, new information is easily forgotten." },
+      { id: "p3", topic: "Note-taking Methods", q: "Should you write every single word the doctor says?", options: ["Yes, to make sure you never miss a single detail.", "No, you should only focus on writing the main ideas.", "Yes, if you can write very fast during the class.", "No, just draw some simple pictures on your paper."], answer: 1, exp: "The goal is to understand and summarize, not copy blindly." },
+      { id: "p4", topic: "Note-taking Methods", q: "Does one note-taking method work for all subjects?", options: ["No, different subjects require different note-taking methods.", "Yes, one simple method fits all subjects perfectly well.", "Yes, but it only works for math and science classes.", "It doesn't matter because methods do not change the result."], answer: 0, exp: "Different subjects benefit from different note structures." },
+      { id: "p5", topic: "Note-taking Methods", q: "What makes a note-taking method successful?", options: ["It requires a lot of time and many colored pens.", "It makes reviewing the material much easier before your exams.", "It fills up the entire blank page with text.", "It looks very complex and hard for others to read."], answer: 1, exp: "A good method saves time and effort during final revision." },
+      { id: "p6", topic: "Note-taking Methods", q: "What should you do right after a lecture?", options: ["Briefly review and organize your notes to ensure clear understanding.", "Throw the paper away because you will not need it.", "Close the notebook and never look at the pages again.", "Copy the exact same words three times in another notebook."], answer: 0, exp: "A quick review right after class helps lock in the information." },
+      { id: "p7", topic: "Note-taking Methods", q: "How is a Cornell note page divided?", options: ["Into a single large area for writing all the details.", "Into three parts: main notes, a side column, and a summary.", "Into two equal vertical halves right down the middle.", "Into four very small boxes placed in the page corners."], answer: 1, exp: "The Cornell layout separates notes, keywords/questions, and a bottom summary." },
+      { id: "p8", topic: "Note-taking Methods", q: "In the Cornell method, what do you write in the side column?", options: ["Important keywords and short questions for later self-testing.", "The lecture date and the name of the course doctor.", "Random thoughts that come to your mind.", "Long detailed paragraphs explaining the main topic."], answer: 0, exp: "The side column acts as a quick self-quiz." },
+      { id: "p9", topic: "Note-taking Methods", q: "How do you use the Cornell method to study?", options: ["Read the whole page twice from top to bottom slowly.", "Cover the main notes and try to answer the side questions.", "Ask a friend to read the text out loud.", "Just read the short summary text at the page bottom."], answer: 1, exp: "Covering the main notes forces active recall." },
+      { id: "p10", topic: "Note-taking Methods", q: "In a Mind Map, where do you put the main topic?", options: ["Right in the center of the page with branches around it.", "At the very top left corner of your blank paper.", "At the bottom right edge near the end of the page.", "Completely outside the margins of your notebook."], answer: 0, exp: "A mind map grows outward from a central idea." },
+      { id: "p11", topic: "Note-taking Methods", q: "What is a Mind Map best used for?", options: ["Solving very long mathematical equations in class.", "Visually connecting related ideas to clearly see the big picture.", "Writing very long essays that require a lot of text.", "Making quick linear shopping lists."], answer: 1, exp: "Mind maps show how different concepts link to each other." },
+      { id: "p12", topic: "Note-taking Methods", q: "How does a Mind Map usually look?", options: ["Like a spider web or a tree with many branches.", "Like a normal text document filled with standard black text.", "Like a simple table containing exact numbers.", "Like a straight unbroken line going from top to bottom."], answer: 0, exp: "The branching structure visually represents connections." },
+      { id: "p13", topic: "Note-taking Methods", q: "How does the Outline Method organize information?", options: ["In random circles and shapes without any clear order.", "In a logical downward list using main headings and smaller bullets.", "In a messy way that is hard to read quickly.", "By sticking many small colored notes onto a large board."], answer: 1, exp: "The hierarchy moves cleanly from main topics to subtopics." },
+      { id: "p14", topic: "Note-taking Methods", q: "When should you use the Outline Method?", options: ["When the lecture follows a structured and clear logical order.", "During a chaotic and fast group brainstorming session.", "When you need to draw many complex charts and diagrams.", "When reading short fictional stories for fun."], answer: 0, exp: "Outlining works best when the speaker organizes ideas clearly." },
+      { id: "p15", topic: "Note-taking Methods", q: "What is a key benefit of the Outline Method?", options: ["It uses many bright colors to keep you awake.", "It keeps your notes clean, organized, and easy to read.", "It requires no active thinking at all.", "It allows you to draw many funny pictures."], answer: 1, exp: "A structured layout makes exam review much easier." },
+      { id: "p16", topic: "Note-taking Methods", q: "What is a major advantage of digital note-taking apps over paper?", options: ["They are completely immune to any software bugs.", "They offer instant searchability and cloud backups for your notes.", "They require you to buy expensive pens.", "They make your handwriting look much worse."], answer: 1, exp: "Digital notes can be searched rapidly and backed up safely." },
+      { id: "p17", topic: "Note-taking Methods", q: "Which of the following is an example of modern digital note-taking?", options: ["A traditional wooden pencil.", "Apps like Notion, Obsidian, and Microsoft OneNote.", "A standard whiteboard in the classroom.", "Printed textbooks from the university library."], answer: 1, exp: "Notion, Obsidian, and OneNote are popular digital note apps." },
+      { id: "p18", topic: "Note-taking Methods", q: "Why are digital note tools especially useful for engineering students?", options: ["They allow you to easily embed code snippets and diagrams into your notes.", "They prevent you from ever studying outside the house.", "They delete your notes automatically after final exams.", "They are much heavier to carry than paper notebooks."], answer: 0, exp: "Technical subjects benefit from code blocks, links, and clean organization." },
+
+      // 02 / Receiving Methods (22 combined from sections 02 & 07)
+      { id: "p19", topic: "Receiving Methods", q: "What is the Receiving Method?", options: ["A bad guess.", "A quick choice.", "A scientific process for receiving information, checking it, and reaching a reasoned conclusion.", "A simple reading task."], answer: 2, exp: "Receiving information scientifically means checking it before accepting it." },
+      { id: "p20", topic: "Receiving Methods", q: "How does scientific thinking treat new information?", options: ["As a final fact.", "As a complete lie.", "As a starting point to check what evidence supports it.", "As an absolute truth."], answer: 2, exp: "New information is examined with evidence rather than accepted blindly." },
+      { id: "p21", topic: "Receiving Methods", q: "What does scientific thinking rely on when judging a claim?", options: ["Only feelings.", "Past certainty.", "Actual evidence and clear reasoning rather than quick opinions.", "Personal guesses."], answer: 2, exp: "Evidence and reasoning are the core of scientific judgment." },
+      { id: "p22", topic: "Receiving Methods", q: "What is the first step of the Receiving Method?", options: ["To test immediately.", "To apply blindly.", "To ignore it.", "To carefully receive the new information with an open mind before deciding."], answer: 3, exp: "Start by listening or reading carefully with an open mind." },
+      { id: "p23", topic: "Receiving Methods", q: "What is an observation?", options: ["A wild guess.", "A final decision.", "A statement describing what someone actually saw or measured without guessing the cause.", "A random thought."], answer: 2, exp: "Observations stick to what is directly seen or measured." },
+      { id: "p24", topic: "Receiving Methods", q: "What is an assumption?", options: ["A proven fact.", "A clear measurement.", "An explanation accepted before the evidence has been checked.", "A tested theory."], answer: 2, exp: "Assumptions are unverified ideas taken for granted." },
+      { id: "p25", topic: "Receiving Methods", q: "What does a good scientific thinker do with observations and explanations?", options: ["Mixes them up.", "Ignores them both.", "Keeps the observation and the explanation separate until evidence connects them.", "Forgets about them."], answer: 2, exp: "Separating facts from guesses prevents jumping to wrong conclusions." },
+      { id: "p26", topic: "Receiving Methods", q: "What is a working hypothesis?", options: ["An absolute truth.", "A permanent rule.", "A temporary explanation that can be tested and changed with new evidence.", "A known fact."], answer: 2, exp: "A hypothesis is flexible and open to testing." },
+      { id: "p27", topic: "Receiving Methods", q: "What should you do when new, stronger evidence appears?", options: ["Hide the evidence.", "Ignore the changes.", "Update your conclusion because the new evidence gives a better explanation.", "Keep the old idea forever."], answer: 2, exp: "Scientific thinking means revising conclusions when better evidence appears." },
+      { id: "p28", topic: "Receiving Methods", q: "If you hear a rumor about a campus schedule change, what is the best way to check it?", options: ["Ask a random friend.", "Guess the time.", "Check the official college channel or contact the administration.", "Read a random social media post."], answer: 2, exp: "Always verify important claims using official, trusted sources." },
+      { id: "p29", topic: "Receiving Methods", q: "How does scientific receiving help people in everyday decisions?", options: ["By confusing them.", "By making them slow.", "It helps them make reasoned decisions they can explain and defend.", "By avoiding choices."], answer: 2, exp: "Checking information leads to smarter, clearer daily choices." },
+      { id: "p30", topic: "Receiving Methods", q: "What should you do with digital and social media information?", options: ["Believe it all.", "Share it quickly.", "Check who created it, what evidence supports it, and what might be missing.", "Ignore it entirely."], answer: 2, exp: "Media literacy requires checking the source and evidence first." },
+      { id: "p31", topic: "Receiving Methods", q: "Receiving methods generally refer to:", options: ["Ways of obtaining information and data from different sources.", "Ways of hiding data.", "Ways of printing books.", "Ways of ending research."], answer: 0, exp: "Receiving methods are how we gather information accurately." },
+      { id: "p32", topic: "Receiving Methods", q: "Why is receiving information correctly important?", options: ["It makes research shorter.", "It reduces errors, improves decisions, and leads to accurate conclusions.", "It removes the need for evidence.", "It only matters in exams."], answer: 1, exp: "Good input information leads to reliable conclusions." },
+      { id: "p33", topic: "Receiving Methods", q: "Observation as a receiving method means:", options: ["Guessing the result.", "Copying from others.", "Carefully watching and recording events or objects.", "Ignoring small details."], answer: 2, exp: "Careful watching and recording form accurate observations." },
+      { id: "p34", topic: "Receiving Methods", q: "Good listening requires:", options: ["Interrupting early.", "Giving full attention and asking questions to confirm understanding.", "Assuming the meaning.", "Talking more than the speaker."], answer: 1, exp: "Active listening ensures you truly understand the speaker." },
+      { id: "p35", topic: "Receiving Methods", q: "When reading research, you should:", options: ["Memorize every line.", "Skip the source.", "Identify the source and understand the ideas instead of just memorizing.", "Read only the title."], answer: 2, exp: "Understanding ideas and checking the source is key to good reading." },
+      { id: "p36", topic: "Receiving Methods", q: "Quantitative data is:", options: ["Numerical data that can be measured and counted.", "Descriptions of feelings only.", "Personal opinions only.", "Unverified rumors."], answer: 0, exp: "Quantitative means numbers and measurements." },
+      { id: "p37", topic: "Receiving Methods", q: "What should we ask when evaluating information?", options: ["Should I share it?", "Is it true, who is the source, and is there evidence?", "Do I believe it already?", "How many likes does it have?"], answer: 1, exp: "Always check truth, source credibility, and supporting evidence." },
+      { id: "p38", topic: "Receiving Methods", q: "Critical thinking means:", options: ["Accepting information blindly.", "Avoiding all questions.", "Asking questions, analyzing evidence, and comparing different sources.", "Trusting one friend."], answer: 2, exp: "Critical thinking questions and compares evidence before judging." },
+      { id: "p39", topic: "Receiving Methods", q: "Which is a common error in receiving information?", options: ["Comparing sources.", "Checking evidence.", "Asking questions.", "Relying on one source and ignoring the evidence."], answer: 3, exp: "Relying on a single unverified source often leads to mistakes." },
+      { id: "p40", topic: "Receiving Methods", q: "Reliable information is characterized by:", options: ["Scientific evidence, trusted sources, and verified data.", "Rumors.", "Unknown sources.", "Unverified claims."], answer: 0, exp: "Trustworthy sources and verified evidence make information reliable." },
+
+      // 03 / Foundations of Scientific Thinking (13 - removed ambiguous Q41)
+      { id: "p41", topic: "Foundations of Scientific Thinking", q: "Which of the following is NOT a reason why scientific thinking matters?", options: ["Finding the root cause of problems", "Using resources efficiently", "Subjective guesswork and personal feelings", "Managing risks"], answer: 2, exp: "Scientific thinking replaces guesswork with evidence." },
+      { id: "p42", topic: "Foundations of Scientific Thinking", q: "What is the correct order of steps in reflective problem solving?", options: ["Testing -> Forming hypotheses -> Sensing the problem", "Sensing the problem -> Defining it -> Forming hypotheses -> Testing -> Applying the solution", "Applying the solution -> Sensing the problem -> Testing", "Defining the problem -> Applying the solution -> Sensing it"], answer: 1, exp: "You must sense and define a problem before forming and testing solutions." },
+      { id: "p43", topic: "Foundations of Scientific Thinking", q: "What is the very first step when applying scientific thinking to solve any problem?", options: ["Formulating hypotheses", "Testing the hypotheses", "Recognizing and clearly defining the problem", "Writing the final report"], answer: 2, exp: "You cannot solve a problem until you clearly define it." },
+      { id: "p44", topic: "Foundations of Scientific Thinking", q: "Which of the following is a clear limitation of the scientific method?", options: ["Solving everyday management issues", "Answering non-physical or supernatural questions that cannot be tested", "Improving resource efficiency", "Conducting practical experiments"], answer: 1, exp: "Science only tests things that can be observed and measured." },
+      { id: "p45", topic: "Foundations of Scientific Thinking", q: "Scientific thinking relies on replacing personal biases with observation, testing, and logical analysis.", options: ["True", "False"], answer: 0, exp: "Objectivity and testing replace personal bias in scientific thinking.", isTF: true },
+      { id: "p46", topic: "Foundations of Scientific Thinking", q: "Continuous learning and risk management are important benefits of scientific thinking.", options: ["True", "False"], answer: 0, exp: "Scientific thinking helps us learn continuously and avoid avoidable risks.", isTF: true },
+      { id: "p47", topic: "Foundations of Scientific Thinking", q: "Analytical thinking (System 2) is fast, automatic, and requires no effort.", options: ["True", "False"], answer: 1, exp: "Analytical thinking is slow, careful, and deliberate.", isTF: true },
+      { id: "p48", topic: "Foundations of Scientific Thinking", q: "Deductive reasoning moves from a general rule to a specific conclusion.", options: ["True", "False"], answer: 0, exp: "Deduction applies a general principle to a specific case.", isTF: true },
+      { id: "p49", topic: "Foundations of Scientific Thinking", q: "Early ideas about learning from observation and experience only started in the 20th century.", options: ["True", "False"], answer: 1, exp: "Early concepts of observation-based learning existed even in ancient times.", isTF: true },
+      { id: "p50", topic: "Foundations of Scientific Thinking", q: "During the Scientific Revolution, thinkers like Francis Bacon encouraged learning through observation and experiments.", options: ["True", "False"], answer: 0, exp: "Francis Bacon championed observation and experimentation.", isTF: true },
+      { id: "p51", topic: "Foundations of Scientific Thinking", q: "Scientific thinking is only useful in laboratories and cannot be applied in daily life.", options: ["True", "False"], answer: 1, exp: "Scientific thinking is useful in studying, work, and everyday decisions.", isTF: true },
+      { id: "p52", topic: "Foundations of Scientific Thinking", q: "A risk of misusing science is ignoring ethics just to make money.", options: ["True", "False"], answer: 0, exp: "Science must always be guided by strong ethics.", isTF: true },
+      { id: "p53", topic: "Foundations of Scientific Thinking", q: "Pseudoscience refers to ideas that have been strictly tested and proven scientifically.", options: ["True", "False"], answer: 1, exp: "Pseudoscience claims to be scientific but lacks real testing and evidence.", isTF: true },
+
+      // 04 / Scientific Problem Solving & Data Basics (7)
+      { id: "p54", topic: "Scientific Problem Solving", q: "In problem solving, what is a 'problem'?", options: ["The final solution.", "A gap between the current situation and the desired result.", "A type of data.", "A research paper."], answer: 1, exp: "A problem is simply the gap between where you are and where you want to be." },
+      { id: "p55", topic: "Scientific Problem Solving", q: "What is a hypothesis?", options: ["A testable explanation or prediction.", "A final proven fact.", "A type of graph.", "A research title."], answer: 0, exp: "A hypothesis is an educated, testable guess." },
+      { id: "p56", topic: "Scientific Problem Solving", q: "What is the main purpose of the 'Five Whys' technique?", options: ["To find the root cause of a problem.", "To draw graphs.", "To collect pictures.", "To write a report."], answer: 0, exp: "Asking 'Why?' repeatedly digs down to the true root cause." },
+      { id: "p57", topic: "Scientific Problem Solving", q: "Why do we analyze data?", options: ["To understand what the results actually mean.", "To make the data longer.", "To remove all results.", "To avoid testing."], answer: 0, exp: "Analysis turns raw data into useful meaning." },
+      { id: "p58", topic: "Scientific Problem Solving", q: "What should we do when evaluating a solution?", options: ["Compare the results with the original goal.", "Ignore the results.", "Stop collecting data.", "Change everything randomly."], answer: 0, exp: "Checking results against your goal shows if the solution worked." },
+      { id: "p59", topic: "Scientific Problem Solving", q: "If one billionaire walks into a room of ordinary workers, which number jumps up dramatically?", options: ["Both the average (mean) and the middle value (median)", "The middle value (median) only", "The average (mean) jumps sharply, while the middle value barely changes", "Neither changes"], answer: 2, exp: "Extreme values pull the average up, while the middle value stays stable." },
+      { id: "p60", topic: "Scientific Problem Solving", q: "If two sets of data have the exact same average, does that guarantee they look the same?", options: ["No, we should visualize or inspect the data to be sure.", "Yes, always.", "Only if the numbers are big.", "Yes, averages tell the whole story."], answer: 0, exp: "Very different datasets can share the same average, so visual inspection helps." },
+
+      // 05 / Computer Science in Studying (10)
+      { id: "p61", topic: "Computer Science in Studying", q: "Computer science skills can only be used to write computer programs.", options: ["True", "False"], answer: 1, exp: "Problem-solving, organization, and logical steps help in any subject.", isTF: true },
+      { id: "p62", topic: "Computer Science in Studying", q: "Which is a good way to keep your study files organized?", options: ["One folder per subject with clear dates in file names", "Putting every file on the desktop", "Naming files 'final_FINAL_v3'", "Never making a backup"], answer: 0, exp: "Structured folders and clear names save time before exams." },
+      { id: "p63", topic: "Computer Science in Studying", q: "Reviewing a topic once is better than reviewing it across days 1, 3, 7, and 14.", options: ["True", "False"], answer: 1, exp: "Spaced repetition across multiple days builds much stronger memory.", isTF: true },
+      { id: "p64", topic: "Computer Science in Studying", q: "In the Pomodoro Method, you study for 25 minutes and then take a 5-minute break.", options: ["True", "False"], answer: 0, exp: "Short focused sessions with brief breaks keep your mind fresh.", isTF: true },
+      { id: "p65", topic: "Computer Science in Studying", q: "Adding your exam dates to a calendar with reminders is a smart study habit.", options: ["True", "False"], answer: 0, exp: "Reminders prevent last-minute cramming and missed deadlines.", isTF: true },
+      { id: "p66", topic: "Computer Science in Studying", q: "Abstraction means focusing on the main idea and ignoring unimportant small details.", options: ["True", "False"], answer: 0, exp: "Abstraction simplifies complex topics so you can grasp the core concept.", isTF: true },
+      { id: "p67", topic: "Computer Science in Studying", q: "What is an algorithm in simple terms?", options: ["A list of clear, ordered steps to solve a problem", "A type of computer screen", "A flashcard app", "A secret password"], answer: 0, exp: "An algorithm is just a clear step-by-step recipe to solve a task." },
+      { id: "p68", topic: "Computer Science in Studying", q: "What is the best way to use AI when studying?", options: ["Copy its answers directly into homework", "Ask it to explain concepts, quiz you, and then verify the facts", "Let it do all your studying for you", "Never think for yourself"], answer: 1, exp: "AI is best used as a tutor and quiz partner—always verify its output." },
+      { id: "p69", topic: "Computer Science in Studying", q: "You should trust every single fact from an AI tool without checking.", options: ["True", "False"], answer: 1, exp: "AI can make mistakes, so always verify important facts.", isTF: true },
+      { id: "p70", topic: "Computer Science in Studying", q: "Alan Turing showed that machines can solve problems by following clear logical steps.", options: ["True", "False"], answer: 0, exp: "Turing laid the foundation for step-by-step problem solving in computing.", isTF: true },
+
+      // 06 / Logical Thinking (18)
+      { id: "p71", topic: "Logical Thinking", q: "What does logical thinking help us do?", options: ["Make rushed decisions", "Follow our feelings only", "Ignore evidence", "Analyze information, solve problems, and make decisions based on evidence"], answer: 3, exp: "Logical thinking connects evidence to sound decisions." },
+      { id: "p72", topic: "Logical Thinking", q: "What is logical thinking?", options: ["Thinking very fast", "Thinking only about feelings", "Making decisions without evidence", "A structured way to connect information, rules, and evidence to reach a clear conclusion"], answer: 3, exp: "It uses clear structure and evidence to reach conclusions." },
+      { id: "p73", topic: "Logical Thinking", q: "Which is a major benefit of logical thinking?", options: ["Avoiding all teamwork", "Ignoring facts", "Guessing faster", "Making better decisions, solving problems, and communicating clearly"], answer: 3, exp: "Clear logic improves both problem solving and communication." },
+      { id: "p74", topic: "Logical Thinking", q: "Which characteristic best describes a logical thinker?", options: ["Emotional", "Careless", "Stubborn", "Uses evidence, asks questions, considers other explanations, and speaks clearly"], answer: 3, exp: "Logical thinkers stay objective and open to evidence." },
+      { id: "p75", topic: "Logical Thinking", q: "What does logical thinking mainly focus on?", options: ["Feelings", "Personal rumors", "Quick guesses", "Evidence, relationships, assumptions, and well-supported conclusions"], answer: 3, exp: "Logic focuses on how evidence supports conclusions." },
+      { id: "p76", topic: "Logical Thinking", q: "What are the three main types of logical reasoning?", options: ["Analysis, testing, and solving", "Facts, opinions, and evidence", "Deductive, emotional, and critical", "Deductive, inductive, and abductive reasoning"], answer: 3, exp: "Deductive, inductive, and abductive are the three classic reasoning types." },
+      { id: "p77", topic: "Logical Thinking", q: "How does deductive reasoning work?", options: ["It uses feelings to decide.", "It guesses randomly.", "It ignores rules.", "It starts with a general rule and applies it to a specific case."], answer: 3, exp: "General rule -> specific conclusion." },
+      { id: "p78", topic: "Logical Thinking", q: "How does inductive reasoning work?", options: ["It starts with one fixed rule.", "It ignores observations.", "It guarantees 100% certainty.", "It starts with several observations to find a broader pattern."], answer: 3, exp: "Specific observations -> general pattern." },
+      { id: "p79", topic: "Logical Thinking", q: "What is abductive reasoning?", options: ["Following a strict math formula", "Ignoring all clues", "Making a guaranteed conclusion", "Starting with an observation and finding the best likely explanation"], answer: 3, exp: "Abduction looks for the most reasonable explanation for what we see." },
+      { id: "p80", topic: "Logical Thinking", q: "What should we do before reaching a conclusion?", options: ["Make a quick decision", "Ignore the details", "Choose the first explanation", "Observe details, collect info, verify it, and organize it"], answer: 3, exp: "Good conclusions come after collecting and verifying evidence." },
+      { id: "p81", topic: "Logical Thinking", q: "In logical thinking, what is an assumption?", options: ["A proven fact", "A direct observation", "Reliable evidence", "Something accepted as true without enough evidence"], answer: 3, exp: "Assumptions need to be checked rather than blindly trusted." },
+      { id: "p82", topic: "Logical Thinking", q: "What is an important step before trying to solve a problem?", options: ["Find a quick answer", "Ignore the symptoms", "Start solving immediately", "Clearly define the real problem and what needs to be changed"], answer: 3, exp: "Defining the real problem prevents wasted effort." },
+      { id: "p83", topic: "Logical Thinking", q: "What should we do when analyzing information?", options: ["Use every random rumor", "Choose only one source", "Ignore contradictions", "Separate relevant info, compare sources, and follow what evidence supports"], answer: 3, exp: "Good analysis filters out noise and compares sources." },
+      { id: "p84", topic: "Logical Thinking", q: "Why are patterns important in logical thinking?", options: ["They make information longer", "They replace evidence", "They help us guess randomly", "They show repeated trends and help us predict possible outcomes"], answer: 3, exp: "Recognizing patterns helps anticipate what might happen next." },
+      { id: "p85", topic: "Logical Thinking", q: "Which questions should we ask before trusting a conclusion?", options: ["Is it popular?", "Do I personally like it?", "Is it short?", "Is the evidence relevant, reliable, and sufficient to support it?"], answer: 3, exp: "Always check the quality and strength of the evidence." },
+      { id: "p86", topic: "Logical Thinking", q: "What is a logical fallacy?", options: ["A strong argument", "A reliable source", "A proven conclusion", "A mistake in reasoning that makes an argument weak or misleading"], answer: 3, exp: "A fallacy is a flaw in logic." },
+      { id: "p87", topic: "Logical Thinking", q: "Where can we use logical thinking?", options: ["Only at school", "Only at work", "Only in math class", "In studying, shopping, news, teamwork, and everyday decisions"], answer: 3, exp: "Logical thinking applies to every part of daily life." },
+      { id: "p88", topic: "Logical Thinking", q: "What is a key advantage of practicing logical thinking?", options: ["Avoiding all emotions", "Memorizing more pages", "Thinking faster without checking", "Making better decisions and spotting weak arguments"], answer: 3, exp: "It protects you from weak arguments and poor choices." },
+
+      // 07 / Responding Methods (5)
+      { id: "p89", topic: "Responding Methods", q: "What are responding methods?", options: ["Ways to react to information or problems", "Types of computer hardware", "Forms of entertainment", "Mathematical symbols"], answer: 0, exp: "Responding methods guide how we react thoughtfully to info or problems." },
+      { id: "p90", topic: "Responding Methods", q: "What does an evaluative response do?", options: ["Accepts every claim", "Avoids evidence", "Judges information quality and reliability", "Focuses only on feelings"], answer: 2, exp: "Evaluating means judging how trustworthy and strong the info is." },
+      { id: "p91", topic: "Responding Methods", q: "What is an example of overgeneralization?", options: ["Checking multiple sources", "Considering alternatives", "Using one single example to make a broad claim about everything", "Revising a conclusion"], answer: 2, exp: "Judging an entire group from one example is overgeneralizing." },
+      { id: "p92", topic: "Responding Methods", q: "When should a conclusion be revised?", options: ["Never", "When better evidence becomes available", "When it becomes unpopular", "Before checking information"], answer: 1, exp: "Stronger evidence is always a good reason to update your view." },
+      { id: "p93", topic: "Responding Methods", q: "What characterizes a strong scientific response?", options: ["Confidence without evidence", "A quick emotional reaction", "Clear reasoning supported by evidence", "Ignoring uncertainty"], answer: 2, exp: "Clear logic backed by evidence makes a response strong." },
+
+      // 08 / Introduction Methods & Previous Studies (5)
+      { id: "p94", topic: "Introduction & Previous Studies", q: "What is the main function of an introduction?", options: ["Summarizing the subject at the end", "Opening the subject clearly before the main content", "Showing only the questions", "Thanking the audience"], answer: 1, exp: "An introduction sets the stage for the main topic." },
+      { id: "p95", topic: "Introduction & Previous Studies", q: "Which is a feature of a good introduction?", options: ["Heavy technical detail", "Distance from the audience", "Clarity and relevance to the subject", "Long unrelated stories"], answer: 2, exp: "A great introduction is clear, relevant, and engaging." },
+      { id: "p96", topic: "Introduction & Previous Studies", q: "The 'purpose' in an introduction explains:", options: ["The speaker's biography", "The slide colors", "Why the subject matters and what the audience gains", "The time of the break"], answer: 2, exp: "People pay attention when they know why the topic matters to them." },
+      { id: "p97", topic: "Introduction & Previous Studies", q: "In research, 'replication' means:", options: ["Copying a paper word for word", "Repeating a study to see if the same result happens again", "Deleting old data", "Changing the title"], answer: 1, exp: "Repeating a study confirms whether the results are truly reliable." },
+      { id: "p98", topic: "Introduction & Previous Studies", q: "What is 'confirmation bias'?", options: ["Favoring information that already fits your beliefs", "Testing every idea fairly", "Checking all sources", "Getting expert review"], answer: 0, exp: "Confirmation bias makes us notice only what we already want to believe." },
+
+      // 09 / Theories & Limitations of Scientific Thinking (11 - simplified)
+      { id: "p99", topic: "Theories & Limitations", q: "What is the difference between induction and deduction?", options: ["Induction goes general to specific; deduction is the reverse", "Both always give 100% certain conclusions", "Induction goes from specific observations to general ideas; deduction goes from general rules to specific cases", "There is no difference"], answer: 2, exp: "Induction builds general ideas from examples; deduction applies general rules." },
+      { id: "p100", topic: "Theories & Limitations", q: "Why must a scientific theory be testable (falsifiable)?", options: ["So we can actually check if it is right or wrong using evidence", "So it can be proven true forever without tests", "So it becomes popular", "So it avoids evidence"], answer: 0, exp: "If an idea cannot be tested, it isn't scientific." },
+      { id: "p101", topic: "Theories & Limitations", q: "What is a 'paradigm shift' in simple terms?", options: ["A small typo correction", "A new measuring tool", "A type of peer review", "A major change where a new way of understanding replaces an old one"], answer: 3, exp: "A paradigm shift is a big breakthrough that changes how we view a field." },
+      { id: "p102", topic: "Theories & Limitations", q: "How should our confidence in an idea change when we get new evidence?", options: ["Beliefs should stay fixed forever", "Ignore all new evidence", "We should update our confidence based on the new evidence", "Guess randomly"], answer: 2, exp: "Smart thinkers adjust their confidence as new facts arrive." },
+      { id: "p103", topic: "Theories & Limitations", q: "Why is human observation never 100% neutral?", options: ["Instruments are always perfect", "What we notice is influenced by our background and expectations", "Everyone reads data the exact same way", "Data needs no interpretation"], answer: 1, exp: "Our prior knowledge shapes what we notice." },
+      { id: "p104", topic: "Theories & Limitations", q: "How do small measurement errors affect research?", options: ["They make tools unnecessary", "They only affect old experiments", "They never matter", "Small errors can grow and create uncertainty in the final result"], answer: 3, exp: "Even small measurement mistakes can affect conclusions." },
+      { id: "p105", topic: "Theories & Limitations", q: "Can science alone decide our personal morals and values?", options: ["Yes, it answers every question", "No, science describes facts, not what we ought to value", "Yes, through bigger experiments", "Only in physics"], answer: 1, exp: "Science tells us what is true, while ethics and values guide what we should do." },
+      { id: "p106", topic: "Theories & Limitations", q: "Why are studies involving humans harder than simple lab experiments?", options: ["Humans are all identical", "There are no ethical rules", "Results are always identical", "People vary, have ethical rights, and may act differently when watched"], answer: 3, exp: "Human behavior is complex and requires strict ethical care." },
+      { id: "p107", topic: "Theories & Limitations", q: "How do peer review and repeating studies reduce bias?", options: ["They hide errors", "Independent checks by other experts catch errors and bias", "They replace evidence", "They make conclusions final forever"], answer: 1, exp: "Having other experts check your work keeps science honest." },
+      { id: "p108", topic: "Theories & Limitations", q: "Which feature best marks a claim as pseudoscience?", options: ["It can be clearly tested", "It explains away every outcome so nothing could ever disprove it", "It has been peer reviewed", "It changes with new evidence"], answer: 1, exp: "Pseudoscience avoids real testing by making excuses for every failure." },
+      { id: "p109", topic: "Theories & Limitations", q: "How does a scientific law differ from a scientific theory?", options: ["A law describes what happens (a pattern); a theory explains why it happens", "A law is a proven theory", "A law is just a guess", "There is no difference"], answer: 0, exp: "Laws describe patterns; theories explain the reasons behind them." },
+
+      // 10 / Using Information Technology in Studying (6)
+      { id: "p110", topic: "Using IT in Studying", q: "Why has Information Technology (IT) become essential for students?", options: ["It replaces the need for teachers", "It gives fast access to info and makes organizing, sharing, and reviewing easier", "It is only used for entertainment", "It works only inside the classroom"], answer: 1, exp: "IT helps students organize, access, and share study materials efficiently." },
+      { id: "p111", topic: "Using IT in Studying", q: "What is the main difference between IT and Computer Science?", options: ["They are exactly the same thing", "IT studies algorithms; CS fixes printers", "CS focuses on the theory and design of computing; IT applies and manages tech for everyday needs", "CS is only about hardware repair"], answer: 2, exp: "CS builds the technology; IT applies and manages it for daily use." },
+      { id: "p112", topic: "Using IT in Studying", q: "What is the advantage of cloud storage over saving files on just one device?", options: ["Files can be opened from any device, shared easily, and recovered if the device is lost", "It works without any internet connection", "It makes files bigger", "It deletes old files automatically"], answer: 0, exp: "Cloud storage protects your work and lets you access it anywhere." },
+      { id: "p113", topic: "Using IT in Studying", q: "How should a student choose the right study app?", options: ["Install as many apps as possible at once", "Choose the app with the most downloads", "Choose the most expensive app", "Start from your need, pick one simple app, and test it for a couple of weeks"], answer: 3, exp: "Pick one simple tool that solves your actual study problem." },
+      { id: "p114", topic: "Using IT in Studying", q: "Why does a good internet connection matter as much as the device itself?", options: ["Most modern study tools depend on the network, so weak internet slows everything down", "Devices cannot turn on without internet", "The internet makes the screen brighter", "It matters only for games"], answer: 0, exp: "Cloud tools, lectures, and research all rely on a stable connection." },
+      { id: "p115", topic: "Using IT in Studying", q: "How can a student judge whether an online source is reliable?", options: ["Trust the very first search result", "Check the author, date, evidence, and whether other trusted sources agree", "Choose the website with the most ads", "Trust any site that looks pretty"], answer: 1, exp: "Always verify the author, date, and supporting evidence." }
+    ];
+
+    // =========================================================================
+    // DATA BANK 2: 100 Brand-New Intuitive, Common-Sense Questions
+    // Strictly covering the 12 Syllabus Topics (no rote memorization required)
+    // =========================================================================
+    const NEW_QUESTIONS = [
+      // 1. Introduction to scientific thinking (9)
+      { id: "n1", topic: "1. Introduction to Scientific Thinking", q: "What is the main goal of scientific thinking?", options: ["To understand the world using evidence and clear reasoning", "To win arguments by speaking loudly", "To memorize facts without questioning them", "To rely only on luck"], answer: 0, exp: "Scientific thinking is all about using evidence and logic to understand reality." },
+      { id: "n2", topic: "1. Introduction to Scientific Thinking", q: "If a friend shares a surprising health tip on social media, what would a scientific thinker do first?", options: ["Share it immediately with everyone", "Check if there is reliable medical evidence behind it", "Believe it because it has many likes", "Ignore all health advice forever"], answer: 1, exp: "Checking for reliable evidence before believing or sharing is key." },
+      { id: "n3", topic: "1. Introduction to Scientific Thinking", q: "Scientific thinking requires being curious and asking 'Why?' and 'How?'.", options: ["True", "False"], answer: 0, exp: "Curiosity and questioning are the starting point of scientific thinking.", isTF: true },
+      { id: "n4", topic: "1. Introduction to Scientific Thinking", q: "Which attitude best fits a scientific thinker?", options: ["Open-minded but asking for proof", "Stubborn and refusing new facts", "Believing every rumor immediately", "Avoiding all questions"], answer: 0, exp: "Being open to new ideas while still asking for proof is ideal." },
+      { id: "n5", topic: "1. Introduction to Scientific Thinking", q: "Does scientific thinking only belong to scientists in white lab coats?", options: ["Yes, normal people don't need it", "No, anyone can use it to make smarter daily decisions", "Yes, it only works in chemistry", "No, it is only for doctors"], answer: 1, exp: "Everyone benefits from evidence-based thinking in everyday life." },
+      { id: "n6", topic: "1. Introduction to Scientific Thinking", q: "When your personal opinion disagrees with strong, verified facts, what should you do?", options: ["Ignore the facts", "Reconsider and update your opinion", "Hide the facts from others", "Stop learning"], answer: 1, exp: "Scientific thinkers value truth over ego." },
+      { id: "n7", topic: "1. Introduction to Scientific Thinking", q: "Honesty in reporting results—even when they don't match what you hoped—is essential in science.", options: ["True", "False"], answer: 0, exp: "Integrity and honesty keep scientific work trustworthy.", isTF: true },
+      { id: "n8", topic: "1. Introduction to Scientific Thinking", q: "What is the difference between a fact and an opinion?", options: ["A fact can be checked with evidence; an opinion is a personal feeling or belief", "They are the exact same thing", "An opinion is always more reliable", "A fact can never be tested"], answer: 0, exp: "Facts are verifiable; opinions are personal viewpoints." },
+      { id: "n9", topic: "1. Introduction to Scientific Thinking", q: "Why is patience important in scientific thinking?", options: ["Because checking evidence carefully takes time and prevents rushed mistakes", "Because you should never make a decision", "Because science is meant to be boring", "Because fast answers are always wrong"], answer: 0, exp: "Taking time to verify prevents costly errors." },
+
+      // 2. Skills of solving different problems using scientific methods (8)
+      { id: "n10", topic: "2. Scientific Problem Solving", q: "Your laptop suddenly won't turn on. What is the smartest first step?", options: ["Throw it away immediately", "Identify the problem clearly and check basic causes like the charger", "Buy a new phone", "Guess randomly without checking"], answer: 1, exp: "Defining the issue and checking simple causes first saves time and money." },
+      { id: "n11", topic: "2. Scientific Problem Solving", q: "Why is it helpful to brainstorm more than one possible solution to a problem?", options: ["Because the first idea isn't always the best or most practical one", "To waste time", "To confuse your team", "Because only the last idea works"], answer: 0, exp: "Comparing multiple options helps you pick the strongest solution." },
+      { id: "n12", topic: "2. Scientific Problem Solving", q: "Testing a solution on a small scale before applying it everywhere helps reduce risk.", options: ["True", "False"], answer: 0, exp: "Small tests catch mistakes before they become big problems.", isTF: true },
+      { id: "n13", topic: "2. Scientific Problem Solving", q: "If your first solution to a problem fails, what should you do next?", options: ["Give up completely", "Learn from what went wrong and try an improved approach", "Blame someone else", "Repeat the exact same mistake"], answer: 1, exp: "Failure provides feedback that helps you build a better solution." },
+      { id: "n14", topic: "2. Scientific Problem Solving", q: "Breaking a huge, stressful problem into smaller steps makes it easier to solve.", options: ["True", "False"], answer: 0, exp: "Smaller steps are manageable and less overwhelming.", isTF: true },
+      { id: "n15", topic: "2. Scientific Problem Solving", q: "What does 'finding the root cause' mean?", options: ["Covering up the surface symptom", "Finding the real underlying reason the problem keeps happening", "Ignoring the problem until it disappears", "Guessing without looking"], answer: 1, exp: "Fixing the root cause stops the problem from coming back." },
+      { id: "n16", topic: "2. Scientific Problem Solving", q: "When testing why a recipe tasted too salty, why should you change only ONE ingredient at a time?", options: ["So you know for sure which change fixed the problem", "To make cooking slower", "Because you can't use two spoons", "It doesn't matter"], answer: 0, exp: "Changing one variable at a time clearly shows what caused the result." },
+      { id: "n17", topic: "2. Scientific Problem Solving", q: "After applying a solution, you should check if it actually solved the original problem.", options: ["True", "False"], answer: 0, exp: "Evaluating the outcome confirms whether the fix truly worked.", isTF: true },
+
+      // 3. Logical thinking methods (9)
+      { id: "n18", topic: "3. Logical Thinking Methods", q: "All engineering students at this college take Scientific Thinking. Omar is an engineering student here. Therefore, Omar takes Scientific Thinking. This is an example of:", options: ["Logical deduction (general rule to specific case)", "Random guessing", "Emotional thinking", "Overgeneralization"], answer: 0, exp: "Applying a general rule to a specific person is deductive reasoning." },
+      { id: "n19", topic: "3. Logical Thinking Methods", q: "Every time Sara drinks coffee at midnight, she can't sleep. She concludes that late coffee keeps her awake. This is an example of:", options: ["Inductive reasoning (spotting a pattern from observations)", "Ignoring evidence", "A logical fallacy", "Blind faith"], answer: 0, exp: "Recognizing a pattern from repeated observations is inductive reasoning." },
+      { id: "n20", topic: "3. Logical Thinking Methods", q: "You wake up and see the streets are wet, so you guess it probably rained last night. This is an example of:", options: ["Finding the most likely explanation for an observation", "A guaranteed mathematical proof", "Ignoring reality", "Overthinking"], answer: 0, exp: "Choosing the best likely explanation for a clue is abductive reasoning." },
+      { id: "n21", topic: "3. Logical Thinking Methods", q: "If two things happen at the same time, does that automatically mean one caused the other?", options: ["Yes, always", "No, they might just be a coincidence or caused by a third factor", "Yes, especially on social media", "Only on weekends"], answer: 1, exp: "Correlation (happening together) does not automatically prove causation." },
+      { id: "n22", topic: "3. Logical Thinking Methods", q: "Attacking a person's character instead of addressing their actual argument is a logical mistake.", options: ["True", "False"], answer: 0, exp: "Good logic focuses on the argument, not personal attacks.", isTF: true },
+      { id: "n23", topic: "3. Logical Thinking Methods", q: "Just because 'everyone is doing it' does not automatically mean an idea is right.", options: ["True", "False"], answer: 0, exp: "Popularity is not the same as truth or evidence.", isTF: true },
+      { id: "n24", topic: "3. Logical Thinking Methods", q: "Which of the following shows good logical thinking when buying a new laptop?", options: ["Buying the first one you see", "Comparing specs, reviews, and your budget before deciding", "Buying it just because a celebrity held it", "Ignoring your actual needs"], answer: 1, exp: "Comparing evidence against your needs is logical decision-making." },
+      { id: "n25", topic: "3. Logical Thinking Methods", q: "Why should we watch out for hidden assumptions in an argument?", options: ["Because if the hidden assumption is false, the whole conclusion might be wrong", "Because assumptions are always true", "To make arguments longer", "They never affect conclusions"], answer: 0, exp: "Unchecked assumptions can quietly weaken an entire argument." },
+      { id: "n26", topic: "3. Logical Thinking Methods", q: "Organizing your points in a clear cause-and-effect order makes your argument easier to understand.", options: ["True", "False"], answer: 0, exp: "Clear logical flow helps others follow your reasoning.", isTF: true },
+
+      // 4. Receiving methods (8)
+      { id: "n27", topic: "4. Receiving Methods", q: "What is the difference between simply 'hearing' a lecture and 'actively listening'?", options: ["Active listening means focusing, understanding, and engaging with the ideas", "There is no difference", "Hearing requires taking notes", "Active listening means talking over the speaker"], answer: 0, exp: "Active listening involves mental focus and comprehension." },
+      { id: "n28", topic: "4. Receiving Methods", q: "When reading a long article for study, what helps you understand it faster?", options: ["Skimming headings first to see the main structure, then reading carefully", "Memorizing the first paragraph only", "Skipping all diagrams", "Reading while watching a movie"], answer: 0, exp: "Previewing headings gives your brain a map of the content." },
+      { id: "n29", topic: "4. Receiving Methods", q: "If you don't understand a key point during a lecture, what is the best action?", options: ["Ask a polite clarifying question or note it down to check right after", "Pretend you understood and forget it", "Stop listening to the rest of the lecture", "Leave the room"], answer: 0, exp: "Clarifying confusion early prevents bigger gaps later." },
+      { id: "n30", topic: "4. Receiving Methods", q: "Checking information from two or three independent sources makes you more confident it is accurate.", options: ["True", "False"], answer: 0, exp: "Cross-checking multiple sources catches errors and bias.", isTF: true },
+      { id: "n31", topic: "4. Receiving Methods", q: "Which of these is the most trustworthy source for academic information?", options: ["A peer-reviewed journal or official university textbook", "An anonymous comment on a random video", "A forwarded chat message with no source", "A clickbait headline"], answer: 0, exp: "Academic and official sources go through expert review." },
+      { id: "n32", topic: "4. Receiving Methods", q: "Removing distractions (like silencing phone notifications) improves how well you receive information.", options: ["True", "False"], answer: 0, exp: "Focus directly improves memory and understanding.", isTF: true },
+      { id: "n33", topic: "4. Receiving Methods", q: "When observing an event, why should you write down what you saw right away?", options: ["Because human memory fades and changes details quickly", "Because paper looks nice", "So you don't have to watch", "It is better to wait a month"], answer: 0, exp: "Immediate notes capture accurate details before memory fades." },
+      { id: "n34", topic: "4. Receiving Methods", q: "Listening with an open mind means letting the speaker finish before jumping to conclusions.", options: ["True", "False"], answer: 0, exp: "Waiting until you hear the full message prevents misunderstandings.", isTF: true },
+
+      // 5. Responding methods (8)
+      { id: "n35", topic: "5. Responding Methods", q: "What is the best way to respond when someone disagrees with your idea in a team project?", options: ["Listen to their reasoning and discuss the evidence calmly", "Get angry immediately", "Refuse to speak to them", "Ignore their point completely"], answer: 0, exp: "Calm, evidence-based discussion leads to better teamwork." },
+      { id: "n36", topic: "5. Responding Methods", q: "When giving constructive feedback to a classmate, you should:", options: ["Focus on improving the work politely rather than criticizing the person", "Only point out mistakes harshly", "Say everything is terrible", "Avoid being specific"], answer: 0, exp: "Constructive feedback is respectful, specific, and helpful." },
+      { id: "n37", topic: "5. Responding Methods", q: "Pausing for a moment to think before answering a tough question leads to a clearer response.", options: ["True", "False"], answer: 0, exp: "A brief pause helps you organize your thoughts.", isTF: true },
+      { id: "n38", topic: "5. Responding Methods", q: "If you are asked a question during a presentation and you genuinely don't know the answer, what is the most professional response?", options: ["Make up a fake fact", "Honestly say you will check and follow up with the accurate answer", "Change the subject rudely", "Stay silent forever"], answer: 1, exp: "Honesty builds far more trust than guessing." },
+      { id: "n39", topic: "5. Responding Methods", q: "A good response in a scientific discussion should be supported by reasons or examples.", options: ["True", "False"], answer: 0, exp: "Reasons and examples make your response clear and convincing.", isTF: true },
+      { id: "n40", topic: "5. Responding Methods", q: "What does it mean to 'respond' rather than 'react'?", options: ["Responding is thoughtful and calm; reacting is quick and emotional", "They mean the exact same thing", "Reacting is always smarter", "Responding means staying angry"], answer: 0, exp: "Thoughtful responses produce much better outcomes than impulsive reactions." },
+      { id: "n41", topic: "5. Responding Methods", q: "Summarizing what someone just said before replying helps confirm you understood them correctly.", options: ["True", "False"], answer: 0, exp: "Paraphrasing prevents talking past each other.", isTF: true },
+      { id: "n42", topic: "5. Responding Methods", q: "Which response is most helpful when a teammate makes a mistake?", options: ["Laughing at them", "Helping them identify what went wrong and how to fix it", "Hiding the mistake", "Quitting the team"], answer: 1, exp: "Focusing on solutions keeps the team moving forward." },
+
+      // 6. Notation methods (Note-taking) (8)
+      { id: "n43", topic: "6. Notation Methods (Note-taking)", q: "Why is writing notes in your own words better than copying slides word-for-word?", options: ["Because putting ideas in your own words forces your brain to understand them", "Because it takes more ink", "Because slides are always wrong", "It is actually worse"], answer: 0, exp: "Paraphrasing actively engages your understanding." },
+      { id: "n44", topic: "6. Notation Methods (Note-taking)", q: "Using short abbreviations and symbols (like -> or &) helps you take notes faster during a lecture.", options: ["True", "False"], answer: 0, exp: "Simple symbols save time so you can keep listening.", isTF: true },
+      { id: "n45", topic: "6. Notation Methods (Note-taking)", q: "Which note-taking style is best if you are a visual learner who likes seeing connections between ideas?", options: ["Mind Mapping", "Writing one giant paragraph", "Not taking notes", "Copying the textbook"], answer: 0, exp: "Mind maps visually connect central topics and subtopics." },
+      { id: "n46", topic: "6. Notation Methods (Note-taking)", q: "Adding a 2-sentence summary at the bottom of your notes helps you review the whole page in seconds.", options: ["True", "False"], answer: 0, exp: "Short summaries make pre-exam revision fast and effective.", isTF: true },
+      { id: "n47", topic: "6. Notation Methods (Note-taking)", q: "If a professor repeats an idea three times during class, what should you do?", options: ["Highlight or star it in your notes because it is very likely important", "Ignore it", "Erase your notes", "Assume it won't be on the exam"], answer: 0, exp: "Repetition is a strong clue that a concept is key." },
+      { id: "n48", topic: "6. Notation Methods (Note-taking)", q: "Highlighting EVERY single line of a textbook page is an effective study technique.", options: ["True", "False"], answer: 1, exp: "If everything is highlighted, nothing stands out—highlight only key points.", isTF: true },
+      { id: "n49", topic: "6. Notation Methods (Note-taking)", q: "Leaving a little blank space in your notes is useful because:", options: ["You can add extra examples or clarifications later", "It wastes paper", "It makes notes harder to read", "There is no benefit"], answer: 0, exp: "White space keeps notes clean and leaves room for later additions." },
+      { id: "n50", topic: "6. Notation Methods (Note-taking)", q: "Writing the date and topic title at the top of each note page keeps your notebook organized.", options: ["True", "False"], answer: 0, exp: "Dates and titles make finding specific lectures effortless.", isTF: true },
+
+      // 7. Theories and limitations of scientific thinking (8)
+      { id: "n51", topic: "7. Theories & Limitations", q: "In everyday speech, 'theory' often means a guess. In science, a theory is:", options: ["A well-tested explanation supported by strong evidence", "A random rumor", "An untested wish", "A personal opinion"], answer: 0, exp: "Scientific theories are backed by extensive testing and evidence." },
+      { id: "n52", topic: "7. Theories & Limitations", q: "Can science answer subjective questions like 'Which painting is the most beautiful?'", options: ["Yes, with a math formula", "No, beauty and personal taste are outside what science can measure", "Yes, in a chemistry lab", "Only using a computer"], answer: 1, exp: "Science measures objective facts, not personal taste or aesthetics." },
+      { id: "n53", topic: "7. Theories & Limitations", q: "Scientific knowledge can grow and improve over time as better tools and new evidence appear.", options: ["True", "False"], answer: 0, exp: "Science is self-correcting and constantly improving.", isTF: true },
+      { id: "n54", topic: "7. Theories & Limitations", q: "Why are ethical rules important as a boundary in scientific research?", options: ["To protect humans, animals, and society from harm", "To slow down all progress", "To hide results", "They are not important"], answer: 0, exp: "Ethics ensure research is conducted safely and responsibly." },
+      { id: "n55", topic: "7. Theories & Limitations", q: "A scientific claim that can never be tested or checked in any way is a sign of:", options: ["Weak or non-scientific thinking", "Strong science", "Perfect accuracy", "A proven law"], answer: 0, exp: "Testability is a core requirement of science." },
+      { id: "n56", topic: "7. Theories & Limitations", q: "Even the best measuring instruments have small limits in precision.", options: ["True", "False"], answer: 0, exp: "Every real-world measurement has some margin of error.", isTF: true },
+      { id: "n57", topic: "7. Theories & Limitations", q: "Why is it important to admit the limitations of your own study or project?", options: ["It shows honesty and helps others know how to improve future work", "It makes your work look bad", "So you get a lower grade", "You should always hide limitations"], answer: 0, exp: "Acknowledging limits builds credibility and guides future improvements." },
+      { id: "n58", topic: "7. Theories & Limitations", q: "Science can tell us how to build a powerful technology, while ethics helps us decide how we should use it.", options: ["True", "False"], answer: 0, exp: "Science provides capability; ethics guides responsible use.", isTF: true },
+
+      // 8. Applications on previous studies (8)
+      { id: "n59", topic: "8. Applications on Previous Studies", q: "Why do researchers read previous studies before starting their own project?", options: ["To learn what is already known and avoid repeating the same mistakes", "To copy someone else's work", "To waste time", "Because they have no ideas"], answer: 0, exp: "Previous studies provide a strong foundation and reveal gaps to explore." },
+      { id: "n60", topic: "8. Applications on Previous Studies", q: "If you use an idea or data from a previous study, what must you always do?", options: ["Cite the original author to give proper credit", "Pretend you invented it", "Hide the source", "Change one word and call it yours"], answer: 0, exp: "Citing sources is essential for academic honesty and avoiding plagiarism." },
+      { id: "n61", topic: "8. Applications on Previous Studies", q: "Finding a 'research gap' means spotting an important question that previous studies haven't fully answered yet.", options: ["True", "False"], answer: 0, exp: "Research gaps show where new work can add real value.", isTF: true },
+      { id: "n62", topic: "8. Applications on Previous Studies", q: "When reading a previous study from 20 years ago in a fast-moving field like AI, you should:", options: ["Check if newer studies have updated or improved those findings", "Assume nothing has changed", "Ignore all dates", "Never read anything new"], answer: 0, exp: "In fast-changing fields, checking recent studies is crucial." },
+      { id: "n63", topic: "8. Applications on Previous Studies", q: "Comparing results from multiple previous studies gives a more balanced view than reading just one.", options: ["True", "False"], answer: 0, exp: "Multiple studies help confirm whether findings are consistent.", isTF: true },
+      { id: "n64", topic: "8. Applications on Previous Studies", q: "What does it mean if several independent teams repeat a study and get the same result?", options: ["The result is much more trustworthy and reliable", "They must have copied each other", "The result is probably wrong", "It means nothing"], answer: 0, exp: "Consistent replication strengthens confidence in a finding." },
+      { id: "n65", topic: "8. Applications on Previous Studies", q: "Plagiarism means presenting someone else's work or ideas as your own without credit.", options: ["True", "False"], answer: 0, exp: "Always credit original authors when using their work.", isTF: true },
+      { id: "n66", topic: "8. Applications on Previous Studies", q: "How can previous studies help you choose your research method?", options: ["You can see which methods worked well and which ones had problems", "They force you to use broken methods", "They don't help at all", "They do the experiment for you"], answer: 0, exp: "Learning from past methods saves effort and improves quality." },
+
+      // 9. Analyzing methods (10)
+      { id: "n67", topic: "9. Analyzing Methods", q: "What does it mean to 'analyze' a complex problem?", options: ["Breaking it down into smaller, understandable parts", "Making it more complicated", "Ignoring the details", "Guessing the final answer"], answer: 0, exp: "Analysis breaks big problems into manageable pieces." },
+      { id: "n68", topic: "9. Analyzing Methods", q: "Which type of analysis uses numbers, percentages, and charts?", options: ["Quantitative Analysis", "Qualitative Analysis", "Emotional Analysis", "Random Guessing"], answer: 0, exp: "Quantitative analysis deals with measurable numbers." },
+      { id: "n69", topic: "9. Analyzing Methods", q: "Which type of analysis focuses on user comments, interviews, and understanding 'Why?'", options: ["Qualitative Analysis", "Quantitative Analysis", "Mathematical Analysis", "Binary Analysis"], answer: 0, exp: "Qualitative analysis explores words, feelings, and reasons." },
+      { id: "n70", topic: "9. Analyzing Methods", q: "In the 4-Step Process of Analysis, what comes right after defining the problem?", options: ["Collecting relevant data", "Jumping to the final conclusion", "Deleting the data", "Skipping straight to the end"], answer: 0, exp: "The 4 steps are: Define -> Collect -> Analyze -> Conclude." },
+      { id: "n71", topic: "9. Analyzing Methods", q: "In a SWOT analysis, 'Strengths' and 'Weaknesses' are internal factors.", options: ["True", "False"], answer: 0, exp: "S and W are internal; O (Opportunities) and T (Threats) are external.", isTF: true },
+      { id: "n72", topic: "9. Analyzing Methods", q: "In a SWOT analysis, a new competitor entering the market is an example of an external:", options: ["Threat", "Strength", "Weakness", "Internal resource"], answer: 0, exp: "External blockers outside your control are Threats." },
+      { id: "n73", topic: "9. Analyzing Methods", q: "A GPS that always shows your car 2 km away from its real spot is:", options: ["Reliable (consistent), but not accurate", "Accurate, but not reliable", "Both accurate and reliable", "Neither"], answer: 0, exp: "Consistency = reliable; hitting the true value = accurate." },
+      { id: "n74", topic: "9. Analyzing Methods", q: "In AI and data analysis, 'Garbage In, Garbage Out' means:", options: ["Poor quality input data leads to flawed results", "Bad data makes models smarter", "Data quality doesn't matter", "AI fixes all bad data automatically"], answer: 0, exp: "Accurate outcomes depend on clean, quality inputs." },
+      { id: "n75", topic: "9. Analyzing Methods", q: "Using both Quantitative and Qualitative methods on the same project gives a more complete picture.", options: ["True", "False"], answer: 0, exp: "Numbers show 'what' happened; words explain 'why' it happened.", isTF: true },
+      { id: "n76", topic: "9. Analyzing Methods", q: "When evaluating an analysis method, 'Objectivity' means:", options: ["Basing results on evidence rather than personal bias", "Using your favorite opinion", "Working as fast as possible", "Ignoring the data"], answer: 0, exp: "Objectivity ensures anyone looking at the evidence reaches the same result." },
+
+      // 10. Applications on introducing subjects (8)
+      { id: "n77", topic: "10. Introducing Subjects", q: "What is the main goal of the first 30 seconds of a presentation?", options: ["To grab the audience's attention and state what the topic is about", "To read every detail on every slide", "To say goodbye", "To apologize repeatedly"], answer: 0, exp: "A strong opening hooks the audience and sets clear expectations." },
+      { id: "n78", topic: "10. Introducing Subjects", q: "Starting a presentation with a short, relatable question or real-life example helps engage listeners.", options: ["True", "False"], answer: 0, exp: "A good hook immediately makes the audience care about the topic.", isTF: true },
+      { id: "n79", topic: "10. Introducing Subjects", q: "When introducing a technical subject to a general audience, you should:", options: ["Use simple, clear language and explain any technical terms", "Use the hardest jargon possible", "Speak as fast as you can", "Skip the introduction"], answer: 0, exp: "Matching your language to your audience keeps everyone engaged." },
+      { id: "n80", topic: "10. Introducing Subjects", q: "Briefly sharing the outline of your talk at the start helps the audience follow along.", options: ["True", "False"], answer: 0, exp: "A roadmap lets listeners know where the talk is heading.", isTF: true },
+      { id: "n81", topic: "10. Introducing Subjects", q: "Which of the following is a mistake when introducing a subject?", options: ["Giving a clear purpose", "Spending 10 minutes on an unrelated story", "Connecting the topic to real life", "Speaking clearly"], answer: 1, exp: "An introduction should stay focused and relevant." },
+      { id: "n82", topic: "10. Introducing Subjects", q: "In a group presentation, smoothly introducing the next speaker shows strong teamwork.", options: ["True", "False"], answer: 0, exp: "Smooth hand-offs make a group presentation look professional.", isTF: true },
+      { id: "n83", topic: "10. Introducing Subjects", q: "Why should you explain 'why this topic matters' in your introduction?", options: ["So the audience has a clear reason to pay attention", "To fill extra time", "It is not necessary", "To confuse the listeners"], answer: 0, exp: "People listen closely when they see the value of the topic." },
+      { id: "n84", topic: "10. Introducing Subjects", q: "Maintaining eye contact and a confident tone during the introduction builds trust with your audience.", options: ["True", "False"], answer: 0, exp: "Confident delivery makes a great first impression.", isTF: true },
+
+      // 11. Using computer science in studying (8)
+      { id: "n85", topic: "11. Using Computer Science in Studying", q: "How does 'decomposition' (breaking a big task into small parts) help you study for finals?", options: ["You can tackle one chapter at a time instead of feeling overwhelmed", "It makes the exam longer", "It deletes your syllabus", "It only works for coding"], answer: 0, exp: "Breaking big goals into small tasks makes studying much easier." },
+      { id: "n86", topic: "11. Using Computer Science in Studying", q: "Using flashcards with spaced repetition helps move information into long-term memory.", options: ["True", "False"], answer: 0, exp: "Reviewing at increasing intervals strengthens memory.", isTF: true },
+      { id: "n87", topic: "11. Using Computer Science in Studying", q: "In studying, 'debugging' your mistakes means:", options: ["Looking at wrong answers on a practice quiz to understand why you missed them", "Ignoring your low grades", "Throwing away your exam paper", "Never taking practice tests"], answer: 0, exp: "Analyzing your mistakes prevents repeating them in the real exam." },
+      { id: "n88", topic: "11. Using Computer Science in Studying", q: "Creating a step-by-step study plan before exams is similar to writing an algorithm.", options: ["True", "False"], answer: 0, exp: "Both follow clear, ordered steps to reach a goal.", isTF: true },
+      { id: "n89", topic: "11. Using Computer Science in Studying", q: "Which file naming habit is best for a university student?", options: ["Scientific_Thinking_Week03_Logic.pdf", "doc1_new_final_2.pdf", "asdfgh.pdf", "untitled.pdf"], answer: 0, exp: "Descriptive file names let you find study materials instantly." },
+      { id: "n90", topic: "11. Using Computer Science in Studying", q: "Testing yourself with practice questions is generally more effective than just re-reading notes passively.", options: ["True", "False"], answer: 0, exp: "Active recall through quizzes builds much stronger memory.", isTF: true },
+      { id: "n91", topic: "11. Using Computer Science in Studying", q: "Using a timer (like 25 minutes study, 5 minutes break) helps prevent burnout.", options: ["True", "False"], answer: 0, exp: "Short breaks keep your focus sharp over longer study sessions.", isTF: true },
+      { id: "n92", topic: "11. Using Computer Science in Studying", q: "What is the smartest way to use an AI chatbot when you are stuck on a concept?", options: ["Ask it to explain the concept simply with an example and quiz you", "Copy its output without reading it", "Trust it blindly without checking", "Ask it to take the exam for you"], answer: 0, exp: "Using AI to explain and quiz you deepens your actual understanding." },
+
+      // 12. Using information technology in studying (8)
+      { id: "n93", topic: "12. Using IT in Studying", q: "Why is saving your group project on Google Drive or OneDrive safer than saving it only on one laptop?", options: ["If the laptop breaks or is lost, your work is still safe in the cloud", "It makes the laptop heavier", "It works without power", "It writes the project for you"], answer: 0, exp: "Cloud backups protect you from sudden hardware loss." },
+      { id: "n94", topic: "12. Using IT in Studying", q: "Online collaboration tools allow team members to edit the same presentation together from different places.", options: ["True", "False"], answer: 0, exp: "Real-time collaboration saves time and prevents version mix-ups.", isTF: true },
+      { id: "n95", topic: "12. Using IT in Studying", q: "Using too many different study apps at the same time can actually distract you and waste time.", options: ["True", "False"], answer: 0, exp: "Keeping your toolkit simple helps you focus on actual studying.", isTF: true },
+      { id: "n96", topic: "12. Using IT in Studying", q: "What is a smart habit for staying safe when using online study platforms?", options: ["Using strong passwords and not sharing private account info", "Using '123456' as your password", "Clicking every random pop-up ad", "Sharing your login publicly"], answer: 0, exp: "Basic digital security protects your academic accounts and files." },
+      { id: "n97", topic: "12. Using IT in Studying", q: "How can digital calendars improve a student's semester?", options: ["By tracking lecture times, assignment deadlines, and exam dates in one place", "By doing the homework automatically", "By replacing textbooks", "They don't help students"], answer: 0, exp: "Tracking deadlines visually reduces stress and missed work." },
+      { id: "n98", topic: "12. Using IT in Studying", q: "When searching online for a study topic, using specific keywords gives much better results than typing vague words.", options: ["True", "False"], answer: 0, exp: "Clear, specific search terms filter out irrelevant pages.", isTF: true },
+      { id: "n99", topic: "12. Using IT in Studying", q: "Turning off social media notifications while studying on your laptop or tablet helps you finish faster.", options: ["True", "False"], answer: 0, exp: "Fewer interruptions mean deeper focus and faster learning.", isTF: true },
+      { id: "n100", topic: "12. Using IT in Studying", q: "Technology is most helpful in studying when it:", options: ["Supports your learning and organization without distracting you", "Replaces all your own thinking", "Takes more time to set up than studying itself", "Is used only for chatting"], answer: 0, exp: "Good tech tools serve your learning goals cleanly." }
+    ];
+
+    // =========================================================================
+    // APPLICATION STATE (Independent per tab)
+    // =========================================================================
+    let activeTab = 'pdf'; // 'pdf' | 'new'
+
+    function createTabState(rawQuestions) {
+      return {
+        raw: rawQuestions,
+        // Current ordered list of question objects (each has shuffled options if MCQ)
+        items: rawQuestions.map(q => prepareQuestion(q, false)),
+        answers: {}, // { [id]: selectedOptionIndex }
+        selectedTopic: 'ALL',
+        retryWrongOnly: false,
+        retryIds: null
+      };
+    }
+
+    function prepareQuestion(q, shouldShuffleOptions) {
+      if (q.isTF || !shouldShuffleOptions) {
+        return {
+          ...q,
+          displayOptions: [...q.options],
+          correctIndex: q.answer
+        };
+      }
+      // Shuffle MCQ options while tracking the correct answer
+      const indexed = q.options.map((text, idx) => ({ text, isCorrect: idx === q.answer }));
+      for (let i = indexed.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+      }
+      return {
+        ...q,
+        displayOptions: indexed.map(o => o.text),
+        correctIndex: indexed.findIndex(o => o.isCorrect)
+      };
+    }
+
+    const state = {
+      pdf: createTabState(PDF_QUESTIONS),
+      new: createTabState(NEW_QUESTIONS)
+    };
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function getCurrentState() {
+      return state[activeTab];
+    }
+
+    function getVisibleQuestions() {
+      const st = getCurrentState();
+      let list = st.items;
+      if (st.retryWrongOnly && st.retryIds) {
+        list = list.filter(q => st.retryIds.has(q.id));
+      } else if (st.selectedTopic !== 'ALL') {
+        list = list.filter(q => q.topic === st.selectedTopic);
+      }
+      return list;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2600);
+    }
+
+    // =========================================================================
+    // TAB SWITCHING & TOPIC FILTER
+    // =========================================================================
+    function switchTab(tab) {
+      activeTab = tab;
+      updateTabStyles();
+      populateTopicFilter();
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateTabStyles() {
+      const tabPdf = document.getElementById('tab-pdf');
+      const tabNew = document.getElementById('tab-new');
+      const activeClasses = ['bg-slate-50', 'text-navy-900', 'shadow-sm'];
+      const inactiveClasses = ['bg-white/10', 'text-blue-100', 'hover:bg-white/20'];
+
+      if (activeTab === 'pdf') {
+        tabPdf.classList.add(...activeClasses);
+        tabPdf.classList.remove(...inactiveClasses);
+        tabNew.classList.add(...inactiveClasses);
+        tabNew.classList.remove(...activeClasses);
+      } else {
+        tabNew.classList.add(...activeClasses);
+        tabNew.classList.remove(...inactiveClasses);
+        tabPdf.classList.add(...inactiveClasses);
+        tabPdf.classList.remove(...activeClasses);
+      }
+    }
+
+    function populateTopicFilter() {
+      const st = getCurrentState();
+      const select = document.getElementById('topicFilter');
+      const topics = [...new Set(st.raw.map(q => q.topic))];
+      select.innerHTML = `<option value="ALL">كل المواضيع (${st.raw.length} سؤال)</option>` +
+        topics.map(t => {
+          const count = st.raw.filter(q => q.topic === t).length;
+          return `<option value="${escapeHtml(t)}">${escapeHtml(t)} (${count})</option>`;
+        }).join('');
+      select.value = st.selectedTopic;
+    }
+
+    function handleTopicChange(val) {
+      const st = getCurrentState();
+      st.selectedTopic = val;
+      st.retryWrongOnly = false;
+      st.retryIds = null;
+      renderQuiz();
+    }
+
+    function exitRetryMode() {
+      const st = getCurrentState();
+      st.retryWrongOnly = false;
+      st.retryIds = null;
+      renderQuiz();
+    }
+
+    // =========================================================================
+    // SHUFFLE & RESET
+    // =========================================================================
+    function shuffleAndReset() {
+      const st = getCurrentState();
+      const cloned = st.raw.map(q => prepareQuestion(q, true));
+      for (let i = cloned.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cloned[i], cloned[j]] = [cloned[j], cloned[i]];
+      }
+      st.items = cloned;
+      st.answers = {};
+      st.retryWrongOnly = false;
+      st.retryIds = null;
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('تم ترتيب الأسئلة والاختيارات عشوائياً وإعادة الامتحان بنجاح!');
+    }
+
+    // =========================================================================
+    // ANSWERING & REAL-TIME FEEDBACK
+    // =========================================================================
+    function selectAnswer(qId, optIdx) {
+      const st = getCurrentState();
+      if (st.answers[qId] !== undefined) return; // Already locked
+      st.answers[qId] = optIdx;
+
+      // Update just this card in place for snappy feel
+      const q = st.items.find(item => item.id === qId);
+      const card = document.getElementById(`card-${qId}`);
+      if (card && q) {
+        card.outerHTML = buildQuestionCardHtml(q, parseInt(card.dataset.index, 10));
+      }
+      updateStats();
+    }
+
+    // =========================================================================
+    // RENDERING
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function buildQuestionCardHtml(q, displayNum) {
+      const st = getCurrentState();
+      const chosen = st.answers[q.id];
+      const isAnswered = chosen !== undefined;
+      const isCorrect = isAnswered && chosen === q.correctIndex;
+      const letters = ['A', 'B', 'C', 'D'];
+
+      let borderClass = 'border-slate-200';
+      if (isAnswered) {
+        borderClass = isCorrect ? 'border-emerald-300 ring-1 ring-emerald-100' : 'border-rose-300 ring-1 ring-rose-100';
+      }
+
+      const optionsHtml = q.displayOptions.map((optText, idx) => {
+        let btnClass = 'bg-white border-slate-200 hover:border-blue-400 hover:bg-blue-50/50 text-slate-700 cursor-pointer';
+        let badgeClass = 'bg-slate-100 text-slate-600';
+        let icon = '';
+
+        if (isAnswered) {
+          btnClass = 'bg-slate-50 border-slate-200 text-slate-400 cursor-default';
+          if (idx === q.correctIndex) {
+            btnClass = 'bg-emerald-50 border-emerald-500 text-emerald-900 font-semibold cursor-default';
+            badgeClass = 'bg-emerald-500 text-white';
+            icon = '<span class="ml-auto text-emerald-600 font-bold text-base">✓</span>';
+          } else if (idx === chosen) {
+            btnClass = 'bg-rose-50 border-rose-500 text-rose-900 font-semibold cursor-default';
+            badgeClass = 'bg-rose-500 text-white';
+            icon = '<span class="ml-auto text-rose-600 font-bold text-base">✕</span>';
+          }
+        }
+
+        return `
+          <button
+            type="button"
+            ${isAnswered ? 'disabled' : `onclick="selectAnswer('${q.id}', ${idx})"`}
+            class="w-full text-left flex items-center gap-3 p-3 sm:p-3.5 rounded-xl border transition ${btnClass}"
+          >
+            <span class="w-7 h-7 shrink-0 rounded-lg flex items-center justify-center text-xs font-bold ${badgeClass}">
+              ${letters[idx] || idx + 1}
+            </span>
+            <span class="text-sm sm:text-base leading-snug">${escapeHtml(optText)}</span>
+            ${icon}
+          </button>
+        `;
+      }).join('');
+
+      const feedbackHtml = isAnswered ? `
+        <div class="mt-3.5 p-3 rounded-xl text-xs sm:text-sm flex items-start gap-2 ${isCorrect ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200'}">
+          <span class="font-extrabold shrink-0">${isCorrect ? '✓ Correct:' : '✕ Incorrect:'}</span>
+          <span>${escapeHtml(q.exp)}</span>
+        </div>
+      ` : '';
+
+      return `
+        <article id="card-${q.id}" data-index="${displayNum}" dir="ltr" class="font-english bg-white rounded-2xl border ${borderClass} shadow-sm p-4 sm:p-6 transition">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-navy-700 bg-navy-50 border border-navy-100 px-2.5 py-1 rounded-lg">
+              Q${displayNum}
+            </span>
+            <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
+              ${escapeHtml(q.topic)}
+            </span>
+          </div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-900 mb-4 leading-relaxed">
+            ${escapeHtml(q.q)}
+          </h3>
+          <div class="space-y-2.5">
+            ${optionsHtml}
+          </div>
+          ${feedbackHtml}
+        </article>
+      `;
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById('questionsContainer');
+      const visible = getVisibleQuestions();
+      const st = getCurrentState();
+
+      const retryBanner = document.getElementById('retryModeBanner');
+      if (st.retryWrongOnly) {
+        retryBanner.classList.remove('hidden');
+      } else {
+        retryBanner.classList.add('hidden');
+      }
+
+      if (visible.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-500 font-bold">
+            لا توجد أسئلة في هذا القسم حالياً.
+          </div>
+        `;
+      } else {
+        container.innerHTML = visible.map((q, idx) => buildQuestionCardHtml(q, idx + 1)).join('');
+      }
+      updateStats();
+    }
+
+    function updateStats() {
+      const st = getCurrentState();
+      const visible = getVisibleQuestions();
+      let answered = 0, correct = 0, wrong = 0;
+
+      visible.forEach(q => {
+        const ans = st.answers[q.id];
+        if (ans !== undefined) {
+          answered++;
+          if (ans === q.correctIndex) correct++;
+          else wrong++;
+        }
+      });
+
+      const total = visible.length;
+      const pct = total > 0 ? Math.round((answered / total) * 100) : 0;
+
+      document.getElementById('stat-progress').textContent = `${answered} / ${total}`;
+      document.getElementById('stat-correct').textContent = correct;
+      document.getElementById('stat-wrong').textContent = wrong;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+    }
+
+    // =========================================================================
+    // RESULTS MODAL & WRONG ANSWERS REVIEW
+    // =========================================================================
+    function openResultsModal() {
+      const st = getCurrentState();
+      const visible = getVisibleQuestions();
+      const total = visible.length;
+      let correct = 0, wrong = 0, unanswered = 0;
+      const wrongList = [];
+
+      visible.forEach((q, idx) => {
+        const ans = st.answers[q.id];
+        if (ans === undefined) {
+          unanswered++;
+        } else if (ans === q.correctIndex) {
+          correct++;
+        } else {
+          wrong++;
+          wrongList.push({ q, chosenIdx: ans, num: idx + 1 });
+        }
+      });
+
+      const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+      document.getElementById('modalSubtitle').textContent =
+        activeTab === 'pdf' ? 'بنك أسئلة الـ PDF (مبسّط)' : 'أسئلة جديدة بالإدراك (100 سؤال)';
+      document.getElementById('modalScoreText').textContent = `${correct} / ${total}`;
+      document.getElementById('modalPercentText').textContent = `${pct}%`;
+      document.getElementById('modalCorrect').textContent = correct;
+      document.getElementById('modalWrong').textContent = wrong;
+      document.getElementById('modalUnanswered').textContent = unanswered;
+
+      // Motivational grade message
+      const msgEl = document.getElementById('modalGradeMessage');
+      if (pct >= 90) {
+        msgEl.textContent = '🌟 ممتاز جداً! إنت جاهز تقفل الامتحان بامتياز.';
+        msgEl.className = 'inline-block mt-1 px-4 py-1.5 rounded-full text-sm font-bold bg-emerald-100 text-emerald-800';
+      } else if (pct >= 75) {
+        msgEl.textContent = '👏 أداء رائع! راجع الأسئلة الغلط البسيطة وهتبقى 100%.';
+        msgEl.className = 'inline-block mt-1 px-4 py-1.5 rounded-full text-sm font-bold bg-blue-100 text-blue-800';
+      } else if (pct >= 50) {
+        msgEl.textContent = '👍 بداية كويسة! راجع الأخطاء وجرب تعيد الامتحان تاني.';
+        msgEl.className = 'inline-block mt-1 px-4 py-1.5 rounded-full text-sm font-bold bg-amber-100 text-amber-800';
+      } else {
+        msgEl.textContent = '💪 ولا يهمك! راجع الشرح تحت وجرب تاني وهتجيب درجة عالية.';
+        msgEl.className = 'inline-block mt-1 px-4 py-1.5 rounded-full text-sm font-bold bg-rose-100 text-rose-800';
+      }
+
+      // Retry wrong button visibility
+      const retryBtn = document.getElementById('retryWrongBtn');
+      if (wrongList.length > 0) {
+        retryBtn.classList.remove('hidden');
+        retryBtn.textContent = `🎯 إعادة الأسئلة الغلط فقط (${wrongList.length})`;
+      } else {
+        retryBtn.classList.add('hidden');
+      }
+
+      // Render wrong answers list
+      const wrongContainer = document.getElementById('wrongAnswersList');
+      if (wrongList.length === 0) {
+        wrongContainer.innerHTML = `
+          <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl p-5 text-center font-bold text-sm">
+            ${unanswered === total ? 'لم تقم بحل أي سؤال بعد. ابدأ الحل لتظهر نتائجك هنا!' : '🎉 مفيش ولا سؤال غلط! عاش يا بطل.'}
+          </div>
+        `;
+      } else {
+        wrongContainer.innerHTML = wrongList.map(item => `
+          <div dir="ltr" class="font-english bg-rose-50/50 border border-rose-200 rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+              <span>Q${item.num}</span>
+              <span>${escapeHtml(item.q.topic)}</span>
+            </div>
+            <p class="font-bold text-slate-900 text-sm sm:text-base">${escapeHtml(item.q.q)}</p>
+            <div class="text-xs sm:text-sm space-y-1 pt-1">
+              <div class="text-rose-700 font-semibold">✕ Your Answer: ${escapeHtml(item.q.displayOptions[item.chosenIdx])}</div>
+              <div class="text-emerald-700 font-bold">✓ Correct Answer: ${escapeHtml(item.q.displayOptions[item.q.correctIndex])}</div>
+              <div class="text-slate-600 pt-1 italic">💡 ${escapeHtml(item.q.exp)}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const modal = document.getElementById('resultsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResultsModal() {
+      const modal = document.getElementById('resultsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function startRetryWrongOnly() {
+      const st = getCurrentState();
+      const visible = getVisibleQuestions();
+      const wrongIds = new Set();
+
+      visible.forEach(q => {
+        const ans = st.answers[q.id];
+        if (ans !== undefined && ans !== q.correctIndex) {
+          wrongIds.add(q.id);
+        }
+      });
+
+      if (wrongIds.size === 0) {
+        closeResultsModal();
+        return;
+      }
+
+      // Reset answers only for those wrong questions and shuffle their options
+      st.items = st.items.map(q => {
+        if (wrongIds.has(q.id)) {
+          delete st.answers[q.id];
+          return prepareQuestion(st.raw.find(r => r.id === q.id), true);
+        }
+        return q;
+      });
+
+      st.retryWrongOnly = true;
+      st.retryIds = wrongIds;
+      closeResultsModal();
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast(`تم تجهيز ${wrongIds.size} سؤال غلط لإعادة التدريب عليهم!`);
+    }
+
+    // =========================================================================
+    // INIT
+    // =========================================================================
+    window.onload = function () {
+      document.getElementById('badge-pdf').textContent = PDF_QUESTIONS.length;
+      document.getElementById('badge-new').textContent = NEW_QUESTIONS.length;
+      switchTab('pdf');
+    };
+  </script>
+</body>
+</html>
